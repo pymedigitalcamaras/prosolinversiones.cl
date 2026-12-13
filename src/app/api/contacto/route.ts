@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase";
+import { buildNotificationHtml, sendGmailNotification } from "@/lib/mailer";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -58,6 +59,44 @@ export async function POST(request: NextRequest) {
         { message: "No fue posible guardar la solicitud en este momento. Intente nuevamente o contacte por WhatsApp." },
         { status: 500 }
       );
+    }
+
+    try {
+      const to = (process.env.NOTIFY_TO || "prosol.aguacaliente@gmail.com")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const cc = (process.env.NOTIFY_CC || "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const isArsop = mode === "arsop";
+      const subject = isArsop
+        ? `[Prosol Inversiones · ARSOP] Solicitud de ${name}`
+        : `[Prosol Inversiones] Nueva solicitud web de ${name}`;
+      const html = buildNotificationHtml(
+        isArsop ? "Nueva solicitud de derechos ARSOP" : "Nueva solicitud de contacto",
+        "www.prosolinversiones.cl",
+        [
+          ["Nombre", name],
+          ["Correo", email],
+          ["Teléfono", phone || "No indicado"],
+          ["Perfil", profile || "otro"],
+          ["Edificio / Comunidad", building || "No indicado"],
+          ["Página de origen", origin],
+          ["Mensaje", message],
+        ]
+      );
+      await sendGmailNotification({
+        to,
+        cc,
+        replyTo: email,
+        fromName: "Prosol Inversiones Web",
+        subject,
+        html,
+      });
+    } catch (mailError) {
+      console.error("Error enviando correo de notificación (Prosol):", mailError);
     }
 
     return NextResponse.json(
