@@ -10,7 +10,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const pathname = usePathname();
-  const phoneNumber = "+56 9 9011 7784";
+  const phoneNumber = "+56 9 6644 0037";
 
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {

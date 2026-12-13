@@ -62,7 +62,7 @@ const defaultSlides: SlideData[] = [
 export function HeroSlider({ slides = defaultSlides }: { slides?: SlideData[] }) {
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
-  const phoneNumber = "+56 9 9011 7784";
+  const phoneNumber = "+56 9 6644 0037";
 
   useEffect(() => {
     if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
