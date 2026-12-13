@@ -39,28 +39,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ message: "Revise los campos indicados.", errors }, { status: 422 });
     }
 
-    // Guardar en Supabase
-    const { error } = await supabaseAdmin.from("contacts").insert({
-      full_name: name,
-      email,
-      phone: phone || null,
-      company: building || null,
-      profile: profile || "otro",
-      building_name: building || null,
-      message,
-      source_path: origin,
-      status: "nuevo",
-      legal_hold: false,
-    });
-
-    if (error) {
-      console.error("Supabase insert error:", error);
-      return NextResponse.json(
-        { message: "No fue posible guardar la solicitud en este momento. Intente nuevamente o contacte por WhatsApp." },
-        { status: 500 }
-      );
+    // 1) Intentar guardar en Supabase (no bloquea el envío por correo si Supabase está pausado)
+    let savedInDb = false;
+    try {
+      const { error } = await supabaseAdmin.from("contacts").insert({
+        full_name: name,
+        email,
+        phone: phone || null,
+        company: building || null,
+        profile: profile || "otro",
+        building_name: building || null,
+        message,
+        source_path: origin,
+        status: "nuevo",
+        legal_hold: false,
+      });
+      if (error) {
+        console.error("Supabase insert error:", error);
+      } else {
+        savedInDb = true;
+      }
+    } catch (dbError) {
+      console.error("Supabase connection error:", dbError);
     }
 
+    // 2) Enviar notificación por correo vía Gmail SMTP
+    let emailSent = false;
     try {
       const to = (process.env.NOTIFY_TO || "prosol.aguacaliente@gmail.com")
         .split(",")
@@ -87,7 +91,7 @@ export async function POST(request: NextRequest) {
           ["Mensaje", message],
         ]
       );
-      await sendGmailNotification({
+      emailSent = await sendGmailNotification({
         to,
         cc,
         replyTo: email,
@@ -99,8 +103,15 @@ export async function POST(request: NextRequest) {
       console.error("Error enviando correo de notificación (Prosol):", mailError);
     }
 
+    if (!savedInDb && !emailSent) {
+      return NextResponse.json(
+        { message: "No fue posible registrar la solicitud en este momento. Intente nuevamente o contacte por WhatsApp." },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json(
-      { message: "Solicitud recibida correctamente. Nos contactaremos con usted dentro de 24 horas hábiles." },
+      { message: "Solicitud recibida correctamente. Nos contactaremos con usted dentro de 24 horas hábiles.", emailed: emailSent },
       { status: 201 }
     );
   } catch {
