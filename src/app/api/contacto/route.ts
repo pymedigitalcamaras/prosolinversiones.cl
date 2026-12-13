@@ -110,6 +110,30 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Enviar lead automáticamente a Senko ARM
+    try {
+      await fetch(process.env.ARM_WEBHOOK_URL || "https://arm.77.216.168.126.sslip.io/api/webhooks/webform/grupo-senko", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-arm-secret": process.env.ARM_WEBHOOK_SECRET || "senko-arm-web-2026",
+        },
+        body: JSON.stringify({
+          company_slug: "prosol",
+          name,
+          email,
+          phone,
+          organization_name: building,
+          service: profile ? `Perfil: ${profile}` : "Evaluación Prosol Inversiones",
+          message,
+          source_url: `https://www.prosolinversiones.cl${origin}`,
+        }),
+        signal: AbortSignal.timeout(6000),
+      });
+    } catch (armErr) {
+      console.error("[ARM webhook prosol]", armErr);
+    }
+
     return NextResponse.json(
       { message: "Solicitud recibida correctamente. Nos contactaremos con usted dentro de 24 horas hábiles.", emailed: emailSent },
       { status: 201 }
