@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function PhipsunFunnelClient() {
   const [selectedKit, setSelectedKit] = useState<"150" | "200">("200");
@@ -15,12 +15,39 @@ export default function PhipsunFunnelClient() {
   const [sending, setSending] = useState(false);
   const [sentOk, setSentOk] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [mediaNotice, setMediaNotice] = useState("");
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    function handleMediaPlay(e: Event) {
+      const target = e.target as HTMLMediaElement | null;
+      if (!target || (target.tagName !== "AUDIO" && target.tagName !== "VIDEO")) return;
+      const allMedia = document.querySelectorAll<HTMLMediaElement>("audio, video");
+      let pausedOther = false;
+      allMedia.forEach((el) => {
+        if (el !== target && !el.paused) {
+          el.pause();
+          pausedOther = true;
+        }
+      });
+      if (pausedOther) {
+        setMediaNotice("⏸ Se pausó la reproducción anterior para que no se acoplen los audios.");
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => setMediaNotice(""), 3500);
+      }
+    }
+    document.addEventListener("play", handleMediaPlay, true);
+    return () => {
+      document.removeEventListener("play", handleMediaPlay, true);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   const annualSaving = Math.round(monthlyGas * 0.7 * 12);
   const waText = encodeURIComponent(
-    `Hola Alejandro, vi la oferta de Bomba de Calor PHIPSUN ${selectedKit} L (${
+    `Hola, estoy viendo la landing page de Bomba de Calor PHIPSUN Hogar y estoy interesado en ACS (${selectedKit} L - ${
       selectedKit === "150" ? "$890.000" : "$990.000"
-    } IVA inc.) en Prosol y quiero avanzar.`
+    } IVA inc.). Quiero más información.`
   );
   const waHref = `https://wa.me/56966440037?text=${waText}`;
 
@@ -63,6 +90,30 @@ export default function PhipsunFunnelClient() {
 
   return (
     <main style={{ background: "#FAF7F1", color: "#22201D", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+      {mediaNotice && (
+        <div
+          role="status"
+          style={{
+            position: "fixed",
+            top: "16px",
+            left: "50%",
+            transform: "translateX(-50%)",
+            zIndex: 9999,
+            background: "#1D1B19",
+            color: "#F3DA7B",
+            border: "1.5px solid #C9A43B",
+            borderRadius: "99px",
+            padding: "9px 18px",
+            fontSize: "13px",
+            fontWeight: 800,
+            boxShadow: "0 10px 25px rgba(0,0,0,0.35)",
+            maxWidth: "92vw",
+            textAlign: "center",
+          }}
+        >
+          {mediaNotice}
+        </div>
+      )}
       {/* BARRA SUPERIOR DE IMPACTO */}
       <div
         style={{
