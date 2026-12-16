@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 export default function PhipsunFunnelClient() {
   const [selectedKit, setSelectedKit] = useState<"150" | "200">("200");
@@ -16,29 +16,65 @@ export default function PhipsunFunnelClient() {
   const [sentOk, setSentOk] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [mediaNotice, setMediaNotice] = useState("");
+  const activeIgRef = useRef<number | null>(null);
+  const igIframeRefs = useRef<Array<HTMLIFrameElement | null>>([]);
 
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
+    function showNotice(msg: string) {
+      setMediaNotice(msg);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => setMediaNotice(""), 3500);
+    }
+    function stopAllHtmlMedia(except?: HTMLMediaElement) {
+      let stopped = false;
+      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((el) => {
+        if (el !== except && !el.paused) {
+          el.pause();
+          stopped = true;
+        }
+      });
+      return stopped;
+    }
+    function resetIgIframes(exceptIdx?: number) {
+      let reset = false;
+      igIframeRefs.current.forEach((frame, idx) => {
+        if (frame && idx !== exceptIdx && activeIgRef.current === idx) {
+          const src = frame.src;
+          frame.src = src;
+          reset = true;
+        }
+      });
+      if (exceptIdx === undefined) activeIgRef.current = null;
+      return reset;
+    }
     function handleMediaPlay(e: Event) {
       const target = e.target as HTMLMediaElement | null;
       if (!target || (target.tagName !== "AUDIO" && target.tagName !== "VIDEO")) return;
-      const allMedia = document.querySelectorAll<HTMLMediaElement>("audio, video");
-      let pausedOther = false;
-      allMedia.forEach((el) => {
-        if (el !== target && !el.paused) {
-          el.pause();
-          pausedOther = true;
+      const stoppedHtml = stopAllHtmlMedia(target);
+      const stoppedIg = resetIgIframes();
+      if (stoppedHtml || stoppedIg) {
+        showNotice("⏸ Se pausó la reproducción anterior para que no se acoplen los audios.");
+      }
+    }
+    // Cuando el usuario toca dentro de un iframe de Instagram, el window pierde foco hacia ese iframe
+    function handleWindowBlur() {
+      const active = document.activeElement;
+      const igIdx = igIframeRefs.current.findIndex((f) => f && f === active);
+      if (igIdx !== -1) {
+        const stoppedHtml = stopAllHtmlMedia();
+        const stoppedOtherIg = resetIgIframes(igIdx);
+        activeIgRef.current = igIdx;
+        if (stoppedHtml || stoppedOtherIg) {
+          showNotice("⏸ Se pausó el audio/video anterior al abrir Instagram.");
         }
-      });
-      if (pausedOther) {
-        setMediaNotice("⏸ Se pausó la reproducción anterior para que no se acoplen los audios.");
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(() => setMediaNotice(""), 3500);
       }
     }
     document.addEventListener("play", handleMediaPlay, true);
+    window.addEventListener("blur", handleWindowBlur);
     return () => {
       document.removeEventListener("play", handleMediaPlay, true);
+      window.removeEventListener("blur", handleWindowBlur);
       if (timer) clearTimeout(timer);
     };
   }, []);
@@ -368,7 +404,7 @@ export default function PhipsunFunnelClient() {
           {[
             { url: "https://www.instagram.com/p/DcmgYtFiQ2V/embed", link: "https://www.instagram.com/p/DcmgYtFiQ2V/", title: "Publicación Instagram · Bomba de Calor NAE / PHIPSUN" },
             { url: "https://www.instagram.com/reel/DdbxTBDRD8U/embed", link: "https://www.instagram.com/reel/DdbxTBDRD8U/", title: "Reel Instagram · Ahorro y Agua Caliente Hogar" },
-          ].map((ig) => (
+          ].map((ig, idx) => (
             <div
               key={ig.url}
               style={{
@@ -380,6 +416,7 @@ export default function PhipsunFunnelClient() {
               }}
             >
               <iframe
+                ref={(el) => { igIframeRefs.current[idx] = el; }}
                 src={ig.url}
                 title={ig.title}
                 loading="lazy"
