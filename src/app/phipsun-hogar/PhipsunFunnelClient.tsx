@@ -117,7 +117,15 @@ export default function PhipsunFunnelClient() {
               Oferta Directa de Importador · Solo Agua Caliente Sanitaria
             </span>
 
-            <h1 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(28px, 4vw, 42px)", lineHeight: 1.13, marginBottom: "14px" }}>
+            <h1
+              style={{
+                fontFamily: "Georgia, serif",
+                fontSize: "clamp(28px, 4vw, 42px)",
+                lineHeight: 1.13,
+                marginBottom: "14px",
+                color: "#FFFFFF",
+              }}
+            >
               En Chile este equipo supera $1.500.000 — hoy llévalo directo desde{" "}
               <span style={{ color: "#F3DA7B" }}>$890.000 IVA inc.</span>
             </h1>
@@ -336,6 +344,92 @@ export default function PhipsunFunnelClient() {
                 >
                   Ver publicación completa en Instagram →
                 </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4C. TESTIMONIOS REALES EN AUDIO DE CLIENTES EN CHILE */}
+      <section style={{ maxWidth: "1080px", margin: "48px auto 0", padding: "0 18px" }}>
+        <div style={{ textAlign: "center", maxWidth: "740px", margin: "0 auto 24px" }}>
+          <div style={{ fontSize: "11.5px", fontWeight: 800, letterSpacing: "1.3px", textTransform: "uppercase", color: "#9B771B" }}>
+            Confirmaciones Reales en Chile
+          </div>
+          <h2 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(24px, 3vw, 32px)", color: "#1D1B19", margin: "6px 0 8px" }}>
+            Escucha a Nuestros Clientes (Audios Reales de WhatsApp)
+          </h2>
+          <p style={{ color: "#5F5A52", fontSize: "15px" }}>
+            Familias chilenas que ya dejaron atrás el gasto alto en gas y disfrutan agua caliente 24/7.
+          </p>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: "20px" }}>
+          {[
+            {
+              name: "Carolina Muñoz",
+              place: "Cliente verificada · La Florida",
+              img: "/phipsun/cliente-mujer-1.jpg",
+              audio: "/phipsun/AUD-20261216-WA0067.opus",
+              quote: "“El equipo lo recomiendo 100%, nos ayudó a reducir el costo de agua caliente en un 80% aprox. y a regular el consumo.”",
+            },
+            {
+              name: "Marcela Contreras",
+              place: "Cliente verificada · Las Condes",
+              img: "/phipsun/cliente-mujer-2.jpg",
+              audio: "/phipsun/AUD-20261216-WA0068.opus",
+              quote: "“Funciona súper bien, ya no he tenido que comprar más gas. El agua sale súper calentita, nunca ha fallado, está espectacular.”",
+            },
+            {
+              name: "Rodrigo Valenzuela",
+              place: "Cliente verificado · Maipú (3 años de uso)",
+              img: "/phipsun/cliente-hombre-1.jpg",
+              audio: "/phipsun/AUD-20261216-WA0073.opus",
+              quote: "“El equipo impeque, lleva 3 años operativo sin problemas. Invierno o verano siempre alcanza el agua y el ahorro en gas fue increíble.”",
+            },
+          ].map((t) => (
+            <div
+              key={t.name}
+              style={{
+                background: "#FFFFFF",
+                border: "1.5px solid #E5DFD3",
+                borderTop: "4px solid #C9A43B",
+                borderRadius: "14px",
+                padding: "20px",
+                boxShadow: "0 8px 20px rgba(0,0,0,0.05)",
+                display: "flex",
+                flexDirection: "column",
+                justifyContent: "space-between",
+                gap: "12px",
+              }}
+            >
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "12px" }}>
+                  <img
+                    src={t.img}
+                    alt={t.name}
+                    style={{
+                      width: "60px",
+                      height: "60px",
+                      borderRadius: "50%",
+                      objectFit: "cover",
+                      border: "2px solid #C9A43B",
+                      flexShrink: 0,
+                    }}
+                  />
+                  <div>
+                    <strong style={{ display: "block", fontSize: "16px", color: "#1D1B19" }}>{t.name}</strong>
+                    <span style={{ fontSize: "12.5px", color: "#166534", fontWeight: 700 }}>{t.place}</span>
+                    <div style={{ fontSize: "12px", color: "#C9A43B", marginTop: "2px" }}>★★★★★</div>
+                  </div>
+                </div>
+                <p style={{ fontSize: "13.8px", color: "#3F3A34", lineHeight: 1.55, fontStyle: "italic", margin: 0 }}>{t.quote}</p>
+              </div>
+              <div style={{ background: "#FAF7F1", border: "1px solid #E5DFD3", borderRadius: "8px", padding: "8px 10px" }}>
+                <div style={{ fontSize: "11px", fontWeight: 800, color: "#9B771B", marginBottom: "4px" }}>
+                  🔊 Escuchar audio real del cliente:
+                </div>
+                <audio controls preload="metadata" src={t.audio} style={{ width: "100%", height: "36px" }} />
               </div>
             </div>
           ))}
