@@ -294,6 +294,54 @@ export default function PhipsunFunnelClient() {
         </div>
       </section>
 
+      {/* 4B. PUBLICACIONES REALES EN INSTAGRAM (@naechile88) */}
+      <section style={{ maxWidth: "1080px", margin: "44px auto 0", padding: "0 18px" }}>
+        <div style={{ textAlign: "center", maxWidth: "740px", margin: "0 auto 22px" }}>
+          <div style={{ fontSize: "11.5px", fontWeight: 800, letterSpacing: "1.3px", textTransform: "uppercase", color: "#9B771B" }}>
+            Comunidad y Respaldo en Redes
+          </div>
+          <h2 style={{ fontFamily: "Georgia, serif", fontSize: "clamp(24px, 3vw, 30px)", color: "#1D1B19", margin: "6px 0 8px" }}>
+            Publicaciones Oficiales en Instagram (@naechile88)
+          </h2>
+        </div>
+
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px", alignItems: "start" }}>
+          {[
+            { url: "https://www.instagram.com/p/DcmgYtFiQ2V/embed", link: "https://www.instagram.com/p/DcmgYtFiQ2V/", title: "Publicación Instagram · Bomba de Calor NAE / PHIPSUN" },
+            { url: "https://www.instagram.com/reel/DdbxTBDRD8U/embed", link: "https://www.instagram.com/reel/DdbxTBDRD8U/", title: "Reel Instagram · Ahorro y Agua Caliente Hogar" },
+          ].map((ig) => (
+            <div
+              key={ig.url}
+              style={{
+                background: "#FFFFFF",
+                border: "1.5px solid #C9A43B",
+                borderRadius: "14px",
+                overflow: "hidden",
+                boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
+              }}
+            >
+              <iframe
+                src={ig.url}
+                title={ig.title}
+                loading="lazy"
+                allowTransparency
+                style={{ width: "100%", height: "490px", border: "none", display: "block", background: "#fff" }}
+              />
+              <div style={{ padding: "10px 14px", background: "#1D1B19", textAlign: "center" }}>
+                <a
+                  href={ig.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "#F3DA7B", fontSize: "13px", fontWeight: 700, textDecoration: "none" }}
+                >
+                  Ver publicación completa en Instagram →
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* 5. CALCULADORA + COMPARATIVA VS DISTRIBUIDORES + SELECTOR DEL EMBUDO */}
       <section id="elegir-equipo" style={{ maxWidth: "1080px", margin: "52px auto 0", padding: "0 18px" }}>
         {/* Calculadora */}
