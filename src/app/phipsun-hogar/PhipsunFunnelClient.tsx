@@ -16,66 +16,68 @@ export default function PhipsunFunnelClient() {
   const [sentOk, setSentOk] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const [mediaNotice, setMediaNotice] = useState("");
+  const [activeIg, setActiveIg] = useState<number | null>(null);
   const activeIgRef = useRef<number | null>(null);
   const igIframeRefs = useRef<Array<HTMLIFrameElement | null>>([]);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function showMediaNotice(msg: string) {
+    setMediaNotice(msg);
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setMediaNotice(""), 3500);
+  }
+
+  function stopAllHtmlMedia(except?: HTMLMediaElement) {
+    let stopped = false;
+    document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((el) => {
+      if (el !== except && !el.paused) {
+        el.pause();
+        stopped = true;
+      }
+    });
+    return stopped;
+  }
+
+  function resetIgIframes(exceptIdx?: number) {
+    let reset = false;
+    igIframeRefs.current.forEach((frame, idx) => {
+      if (frame && idx !== exceptIdx && activeIgRef.current === idx) {
+        const src = frame.src;
+        frame.src = src;
+        reset = true;
+      }
+    });
+    if (exceptIdx === undefined) {
+      activeIgRef.current = null;
+      setActiveIg(null);
+    }
+    return reset;
+  }
+
+  function activateIg(idx: number) {
+    const stoppedHtml = stopAllHtmlMedia();
+    const stoppedOtherIg = resetIgIframes(idx);
+    activeIgRef.current = idx;
+    setActiveIg(idx);
+    if (stoppedHtml || stoppedOtherIg) {
+      showMediaNotice("⏸ Se pausó la reproducción anterior para que no se acoplen.");
+    }
+  }
 
   useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    function showNotice(msg: string) {
-      setMediaNotice(msg);
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(() => setMediaNotice(""), 3500);
-    }
-    function stopAllHtmlMedia(except?: HTMLMediaElement) {
-      let stopped = false;
-      document.querySelectorAll<HTMLMediaElement>("audio, video").forEach((el) => {
-        if (el !== except && !el.paused) {
-          el.pause();
-          stopped = true;
-        }
-      });
-      return stopped;
-    }
-    function resetIgIframes(exceptIdx?: number) {
-      let reset = false;
-      igIframeRefs.current.forEach((frame, idx) => {
-        if (frame && idx !== exceptIdx && activeIgRef.current === idx) {
-          const src = frame.src;
-          frame.src = src;
-          reset = true;
-        }
-      });
-      if (exceptIdx === undefined) activeIgRef.current = null;
-      return reset;
-    }
     function handleMediaPlay(e: Event) {
       const target = e.target as HTMLMediaElement | null;
       if (!target || (target.tagName !== "AUDIO" && target.tagName !== "VIDEO")) return;
       const stoppedHtml = stopAllHtmlMedia(target);
       const stoppedIg = resetIgIframes();
       if (stoppedHtml || stoppedIg) {
-        showNotice("⏸ Se pausó la reproducción anterior para que no se acoplen los audios.");
-      }
-    }
-    // Cuando el usuario toca dentro de un iframe de Instagram, el window pierde foco hacia ese iframe
-    function handleWindowBlur() {
-      const active = document.activeElement;
-      const igIdx = igIframeRefs.current.findIndex((f) => f && f === active);
-      if (igIdx !== -1) {
-        const stoppedHtml = stopAllHtmlMedia();
-        const stoppedOtherIg = resetIgIframes(igIdx);
-        activeIgRef.current = igIdx;
-        if (stoppedHtml || stoppedOtherIg) {
-          showNotice("⏸ Se pausó el audio/video anterior al abrir Instagram.");
-        }
+        showMediaNotice("⏸ Se pausó la reproducción anterior para que no se acoplen los audios.");
       }
     }
     document.addEventListener("play", handleMediaPlay, true);
-    window.addEventListener("blur", handleWindowBlur);
     return () => {
       document.removeEventListener("play", handleMediaPlay, true);
-      window.removeEventListener("blur", handleWindowBlur);
-      if (timer) clearTimeout(timer);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
   }, []);
 
@@ -415,14 +417,48 @@ export default function PhipsunFunnelClient() {
                 boxShadow: "0 6px 18px rgba(0,0,0,0.06)",
               }}
             >
-              <iframe
-                ref={(el) => { igIframeRefs.current[idx] = el; }}
-                src={ig.url}
-                title={ig.title}
-                loading="lazy"
-                allowTransparency
-                style={{ width: "100%", height: "490px", border: "none", display: "block", background: "#fff" }}
-              />
+              <div style={{ position: "relative" }}>
+                <iframe
+                  ref={(el) => { igIframeRefs.current[idx] = el; }}
+                  src={ig.url}
+                  title={ig.title}
+                  loading="lazy"
+                  allowTransparency
+                  style={{ width: "100%", height: "490px", border: "none", display: "block", background: "#fff" }}
+                />
+                {activeIg !== idx && (
+                  <button
+                    type="button"
+                    onClick={() => activateIg(idx)}
+                    aria-label={`Activar ${ig.title}`}
+                    style={{
+                      position: "absolute",
+                      inset: 0,
+                      background: "rgba(29,27,25,0.12)",
+                      border: "none",
+                      display: "flex",
+                      alignItems: "flex-end",
+                      justifyContent: "center",
+                      paddingBottom: "18px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    <span
+                      style={{
+                        background: "rgba(29,27,25,0.92)",
+                        color: "#F3DA7B",
+                        border: "1px solid #C9A43B",
+                        borderRadius: "99px",
+                        padding: "7px 14px",
+                        fontSize: "12px",
+                        fontWeight: 800,
+                      }}
+                    >
+                      ▶ Tocar para activar este video
+                    </span>
+                  </button>
+                )}
+              </div>
               <div style={{ padding: "10px 14px", background: "#1D1B19", textAlign: "center" }}>
                 <a
                   href={ig.link}
