@@ -65,6 +65,17 @@ export default function PhipsunFunnelClient() {
   }
 
   useEffect(() => {
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual";
+    }
+    if (window.location.hash) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    const rafId = window.requestAnimationFrame(() => {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+    });
+
     function handleMediaPlay(e: Event) {
       const target = e.target as HTMLMediaElement | null;
       if (!target || (target.tagName !== "AUDIO" && target.tagName !== "VIDEO")) return;
@@ -76,6 +87,7 @@ export default function PhipsunFunnelClient() {
     }
     document.addEventListener("play", handleMediaPlay, true);
     return () => {
+      window.cancelAnimationFrame(rafId);
       document.removeEventListener("play", handleMediaPlay, true);
       if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
