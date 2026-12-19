@@ -2,10 +2,31 @@ import type { Metadata } from "next";
 import PhipsunFunnelClient from "./PhipsunFunnelClient";
 
 export const metadata: Metadata = {
-  title: "Bomba de Calor PHIPSUN 150 L y 200 L | Oferta Directa Prosol",
+  title: "Bomba de Calor PHIPSUN 150 L y 200 L | Prosol",
   description:
-    "En distribuidores supera $1.500.000 — hoy llévala desde $890.000 IVA incluido con despacho gratis en Santiago / RM e instalación acotada.",
+    "Desde $890.000 IVA inc. con despacho gratis en RM. Hasta 70% de ahorro frente al gas.",
   alternates: { canonical: "/phipsun-hogar" },
+  openGraph: {
+    type: "website",
+    locale: "es_CL",
+    url: "https://www.prosolinversiones.cl/phipsun-hogar",
+    title: "Bomba de Calor PHIPSUN Hogar — 150 L ($890.000) y 200 L ($990.000)",
+    description: "Despacho gratis en Santiago / RM. Ahorra hasta 70% frente al gas.",
+    images: [
+      {
+        url: "https://www.prosolinversiones.cl/phipsun/equipo-estrella.png",
+        width: 1200,
+        height: 900,
+        alt: "Bomba de Calor PHIPSUN 150 L y 200 L — Prosol Inversiones",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Bomba de Calor PHIPSUN Hogar — 150 L y 200 L",
+    description: "Desde $890.000 IVA inc. con despacho gratis en RM.",
+    images: ["https://www.prosolinversiones.cl/phipsun/equipo-estrella.png"],
+  },
 };
 
 const phipsunJsonLd = {
